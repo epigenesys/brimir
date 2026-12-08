@@ -131,3 +131,24 @@ Capybara.asset_host = 'http://localhost:3000'
 # This takes care of custom radios where the radio itself is not actually visible.
 # Also works for checkboxes.
 Capybara.automatic_label_click = true
+
+# Monkey patch to fix an issue in Chrome driver 158
+# https://github.com/teamcapybara/capybara/issues/2865
+if Gem.loaded_specs.fetch('capybara').version <= '3.40.0'
+  Capybara::Selenium::Driver::ChromeDriver.prepend(Module.new do
+    def reset!
+      return unless @browser
+      return super if chromedriver_version < 158
+
+      standard_reset = Capybara::Selenium::Driver.instance_method(:reset!)
+      switch_to_window(window_handles.first)
+      window_handles.drop(1).each do |handle|
+        within_given_window(handle) { standard_reset.bind_call(self) }
+        close_window(handle)
+      end
+      standard_reset.bind_call(self)
+    end
+  end)
+else
+  raise "Capybara has been updated, please check if this monkey patch is still required."
+end
