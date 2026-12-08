@@ -55,3 +55,7 @@ ignore:
   - GHSA-p2pm-g2h6-7j5j
   - GHSA-v924-7rp8-4mxh
   - GHSA-8474-xrp6-wh69
+
+  # Affected rack-protection middleware is not used
+  - GHSA-pf75-2v58-7mxg
+  - GHSA-vvhm-j6m8-64cw
